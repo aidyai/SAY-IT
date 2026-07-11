@@ -8,7 +8,7 @@ Fixes applied (in priority order):
   1. scaledown_window raised to 300s — eliminates cold-start pain for normal use
   2. Shared-executor race condition fixed — thread-safe result routing via asyncio
   3. Overall ASR timeout — no infinite hang if a response is lost
-  4. Explicit concurrency — concurrency_limit on both SayIt and api()
+  4. Explicit concurrency — @modal.concurrent on both SayIt and api()
   5. Lightweight api() image — front door no longer pays GPU-image cold-start cost
   6. Input validation — clean 4xx on missing/oversized fields before any work starts
   7. Structured error handling everywhere — no raw internals leak to clients
@@ -103,8 +103,8 @@ app = modal.App(name="say-it")
     volumes={"/weights": volume},
     secrets=[hf_secret],
     max_containers=20,
-    concurrency_limit=16,
 )
+@modal.concurrent(max_inputs=16)
 class SayIt:
 
     @modal.enter()
@@ -311,9 +311,9 @@ class SayIt:
 @app.function(
     image=web_image,
     scaledown_window=SCALEDOWN_WINDOW,
-    concurrency_limit=200,
     max_containers=5,
 )
+@modal.concurrent(max_inputs=200)
 @modal.asgi_app(label="say-it")
 def api():
     from starlette.applications import Starlette
