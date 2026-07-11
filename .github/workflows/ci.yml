@@ -38,8 +38,12 @@ jobs:
       - name: Install modal
         run: pip install modal
 
-      - name: Deploy
+      - name: Authenticate Modal
         env:
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal token set --token-id "$MODAL_TOKEN_ID" --token-secret "$MODAL_TOKEN_SECRET"
+      
+      
+      - name: Deploy on Modal (A100)
         run: modal deploy say_it.py
